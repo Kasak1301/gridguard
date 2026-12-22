@@ -1,0 +1,15 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: gridguard-db
+    environment:
+      POSTGRES_DB: gridguard
+      POSTGRES_USER: gridguard
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "5433:5432"
+    volumes:
+      - gridguard-data:/var/lib/postgresql/data
+
+volumes:
+  gridguard-data:
