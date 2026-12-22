@@ -5,7 +5,6 @@ import com.kasak.gridguard.dto.MachineRequest;
 import com.kasak.gridguard.dto.MachineResponse;
 import com.kasak.gridguard.dto.ReadingRequest;
 import com.kasak.gridguard.dto.ReadingResponse;
-import com.kasak.gridguard.model.Alert;
 import com.kasak.gridguard.model.Machine;
 import com.kasak.gridguard.model.Reading;
 import com.kasak.gridguard.model.User;
@@ -24,23 +23,20 @@ import org.springframework.web.server.ResponseStatusException;
 @Transactional
 public class MonitoringService {
 
-    // Placeholder thresholds until the ML model replaces them
-    private static final double VIBRATION_WARN = 4.5;
-    private static final double VIBRATION_CRIT = 7.0;
-    private static final double TEMP_WARN = 75.0;
-    private static final double TEMP_CRIT = 90.0;
-
     private final UserRepository users;
     private final MachineRepository machines;
     private final ReadingRepository readings;
     private final AlertRepository alerts;
+    private final AlertService alertService;
 
     public MonitoringService(UserRepository users, MachineRepository machines,
-                             ReadingRepository readings, AlertRepository alerts) {
+                             ReadingRepository readings, AlertRepository alerts,
+                             AlertService alertService) {
         this.users = users;
         this.machines = machines;
         this.readings = readings;
         this.alerts = alerts;
+        this.alertService = alertService;
     }
 
     public MachineResponse createMachine(long userId, MachineRequest req) {
@@ -59,7 +55,7 @@ public class MonitoringService {
         Machine machine = ownedMachine(userId, machineId);
         Instant ts = req.recordedAt() != null ? req.recordedAt() : Instant.now();
         Reading r = readings.save(new Reading(machine, ts, req.vibration(), req.current(), req.temperature()));
-        evaluate(machine, r);
+        alerts.saveAll(alertService.evaluate(machine, r));
         return toResponse(r);
     }
 
@@ -82,27 +78,6 @@ public class MonitoringService {
     private Machine ownedMachine(long userId, long machineId) {
         return machines.findByIdAndOwnerId(machineId, userId).orElseThrow(
                 () -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Machine not found"));
-    }
-
-    private void evaluate(Machine machine, Reading r) {
-        if (r.getVibration() >= VIBRATION_CRIT) {
-            raise(machine, r, "CRITICAL",
-                    String.format("Vibration %.2f mm/s is at or above %.1f", r.getVibration(), VIBRATION_CRIT));
-        } else if (r.getVibration() >= VIBRATION_WARN) {
-            raise(machine, r, "WARNING",
-                    String.format("Vibration %.2f mm/s is at or above %.1f", r.getVibration(), VIBRATION_WARN));
-        }
-        if (r.getTemperature() >= TEMP_CRIT) {
-            raise(machine, r, "CRITICAL",
-                    String.format("Temperature %.1f C is at or above %.1f", r.getTemperature(), TEMP_CRIT));
-        } else if (r.getTemperature() >= TEMP_WARN) {
-            raise(machine, r, "WARNING",
-                    String.format("Temperature %.1f C is at or above %.1f", r.getTemperature(), TEMP_WARN));
-        }
-    }
-
-    private void raise(Machine machine, Reading r, String severity, String message) {
-        alerts.save(new Alert(machine, r, severity, message));
     }
 
     private MachineResponse toResponse(Machine m) {

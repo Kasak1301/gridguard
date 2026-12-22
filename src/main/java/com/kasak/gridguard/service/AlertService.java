@@ -11,15 +11,31 @@ import java.util.List;
 @Service
 public class AlertService {
 
-    public List<Alert> evaluate(Machine machine, Reading reading) {
-        List<Alert> alerts = new ArrayList<>();
+    // Placeholder thresholds until the ML model replaces them
+    static final double VIBRATION_WARN = 4.5;
+    static final double VIBRATION_CRIT = 7.0;
+    static final double TEMP_WARN = 75.0;
+    static final double TEMP_CRIT = 90.0;
 
-        if (reading.getTemperature() > 90) {
-            alerts.add(new Alert(machine, reading, "CRITICAL", "Temperature too high"));
-        } else if (reading.getTemperature() > 75) {
-            alerts.add(new Alert(machine, reading, "WARNING", "Temperature high"));
+    public List<Alert> evaluate(Machine machine, Reading r) {
+        List<Alert> result = new ArrayList<>();
+
+        if (r.getVibration() >= VIBRATION_CRIT) {
+            result.add(new Alert(machine, r, "CRITICAL",
+                    String.format("Vibration %.2f mm/s is at or above %.1f", r.getVibration(), VIBRATION_CRIT)));
+        } else if (r.getVibration() >= VIBRATION_WARN) {
+            result.add(new Alert(machine, r, "WARNING",
+                    String.format("Vibration %.2f mm/s is at or above %.1f", r.getVibration(), VIBRATION_WARN)));
         }
 
-        return alerts;
+        if (r.getTemperature() >= TEMP_CRIT) {
+            result.add(new Alert(machine, r, "CRITICAL",
+                    String.format("Temperature %.1f C is at or above %.1f", r.getTemperature(), TEMP_CRIT)));
+        } else if (r.getTemperature() >= TEMP_WARN) {
+            result.add(new Alert(machine, r, "WARNING",
+                    String.format("Temperature %.1f C is at or above %.1f", r.getTemperature(), TEMP_WARN)));
+        }
+
+        return result;
     }
 }
