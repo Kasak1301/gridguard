@@ -22,13 +22,17 @@ public class Machine {
 
     private String location;
 
+    @Column(name = "rated_current")
+    private Double ratedCurrent; // amps, optional
+
     protected Machine() {}
 
-    public Machine(User owner, String name, String type, String location) {
+    public Machine(User owner, String name, String type, String location, Double ratedCurrent) {
         this.owner = owner;
         this.name = name;
         this.type = type;
         this.location = location;
+        this.ratedCurrent = ratedCurrent;
     }
 
     public Long getId() { return id; }
@@ -36,4 +40,5 @@ public class Machine {
     public String getName() { return name; }
     public String getType() { return type; }
     public String getLocation() { return location; }
+    public Double getRatedCurrent() { return ratedCurrent; }
 }

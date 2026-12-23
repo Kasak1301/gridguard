@@ -11,6 +11,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 class AlertServiceTest {
 
@@ -19,6 +20,11 @@ class AlertServiceTest {
 
     private Reading reading(double vibration, double temperature) {
         return new Reading(machine, Instant.now(), vibration, 10.0, temperature);
+    }
+
+    private List<Alert> evaluateCurrent(double amps) {
+        when(machine.getRatedCurrent()).thenReturn(10.0);
+        return alertService.evaluate(machine, new Reading(machine, Instant.now(), 1.0, amps, 60.0));
     }
 
     @Test
@@ -85,5 +91,20 @@ class AlertServiceTest {
         Alert alert = alertService.evaluate(machine, r).get(0);
         assertEquals(machine, alert.getMachine());
         assertEquals(r, alert.getReading());
+    }
+
+    @Test
+    void currentAt110PercentGivesNoAlert() {
+        assertTrue(evaluateCurrent(11.0).isEmpty());
+    }
+
+    @Test
+    void currentAbove110PercentGivesWarning() {
+        assertEquals("WARNING", evaluateCurrent(11.5).get(0).getSeverity());
+    }
+
+    @Test
+    void currentAbove125PercentGivesCritical() {
+        assertEquals("CRITICAL", evaluateCurrent(13.0).get(0).getSeverity());
     }
 }

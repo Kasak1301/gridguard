@@ -42,7 +42,7 @@ public class MonitoringService {
     public MachineResponse createMachine(long userId, MachineRequest req) {
         User owner = users.findById(userId).orElseThrow(
                 () -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Unknown user, log in again"));
-        Machine m = machines.save(new Machine(owner, req.name(), req.type(), req.location()));
+        Machine m = machines.save(new Machine(owner, req.name(), req.type(), req.location(), req.ratedCurrent()));
         return toResponse(m);
     }
 
@@ -81,7 +81,7 @@ public class MonitoringService {
     }
 
     private MachineResponse toResponse(Machine m) {
-        return new MachineResponse(m.getId(), m.getName(), m.getType(), m.getLocation());
+        return new MachineResponse(m.getId(), m.getName(), m.getType(), m.getLocation(), m.getRatedCurrent());
     }
 
     private ReadingResponse toResponse(Reading r) {
