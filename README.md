@@ -18,8 +18,9 @@ A REST API for monitoring the health of motors and transformers. Users register 
 |---|---|---|
 | Vibration (mm/s) | 4.5 or more | 7.0 or more |
 | Temperature (°C) | 75 or more | 90 or more |
+| Current (% of rated) | above 110% | above 125% |
 
-Current is recorded but does not trigger alerts yet. The thresholds are fixed placeholders; an ML-based model is planned.
+Current alerts apply only to machines with a `ratedCurrent` (in amps). The thresholds are fixed demo values; an ML-based model is planned. 
 
 ## Run locally
 
