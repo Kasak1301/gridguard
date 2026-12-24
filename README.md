@@ -1,5 +1,7 @@
 # GridGuard
 
+![CI](https://github.com/Kasak1301/gridguard/actions/workflows/ci.yml/badge.svg)
+
 A REST API for monitoring the health of motors and transformers. Users register their machines, send sensor readings (vibration, current, temperature) and get alerts when a reading crosses a threshold.
 
 ## Features
