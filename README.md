@@ -2,6 +2,8 @@
 
 ![CI](https://github.com/Kasak1301/gridguard/actions/workflows/ci.yml/badge.svg)
 
+
+
 A REST API for monitoring the health of motors and transformers. Users register their machines, send sensor readings (vibration, current, temperature) and get alerts when a reading crosses a threshold.
 
 ## Features
@@ -25,6 +27,8 @@ A REST API for monitoring the health of motors and transformers. Users register 
 Current alerts apply only to machines with a `ratedCurrent` (in amps). The thresholds are fixed demo values; an ML-based model is planned. 
 
 ## Run locally
+
+API docs (Swagger UI): http://localhost:8080/swagger-ui.html
 
 You need Java 21 and Docker. The commands below are for Windows PowerShell.
 
